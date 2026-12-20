@@ -1,0 +1,32 @@
+# Environment variables & secrets (TUYỆT ĐỐI KHÔNG ĐẨY LÊN GITHUB)
+.env
+client_secrets.json
+youtube_credentials.json
+
+# Video data, outputs & temp files
+downloads/
+output/
+scratch/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.wav
+*.mp3
+*.srt
+*.ass
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

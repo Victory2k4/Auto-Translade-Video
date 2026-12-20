@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Translate Video · AI Dịch Thuật Video</title>
+  <meta name="description" content="Công cụ AI tự động tải, nhận diện giọng nói và dịch video sang tiếng Việt với Groq Whisper, Gemini 2.0 Flash và Vbee TTS." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ─── Header ─────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="header-inner container">
+    <div class="logo">
+      <span class="logo-icon">🎬</span>
+      <div>
+        <span class="logo-title">AutoTranslate</span>
+        <span class="logo-sub">Video · AI v2</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="#translate" class="nav-link active">Dịch Thuật</a>
+      <a href="#jobs" class="nav-link">Lịch Sử</a>
+      <a href="#docs" class="nav-link">Hướng Dẫn</a>
+    </nav>
+    <div class="header-status" id="serverStatus">
+      <span class="status-dot"></span>
+      <span class="status-text">Đang kết nối...</span>
+    </div>
+  </div>
+</header>
+
+<!-- ─── Hero ────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot pulse"></span>
+      Groq Whisper · Gemini 2.0 Flash · Vbee TTS
+    </div>
+    <h1 class="hero-title">
+      Dịch Video Sang<br />
+      <span class="gradient-text">Tiếng Việt</span> Tự Động
+    </h1>
+    <p class="hero-desc">
+      Dán link YouTube / TikTok / Douyin — AI sẽ tự tải, nhận diện giọng nói,
+      dịch thuật, lồng tiếng Việt và upload lên YouTube / Facebook cho bạn.
+    </p>
+
+    <!-- 9-step pipeline -->
+    <div class="pipeline-steps">
+      <div class="pipe-step"><span class="pipe-icon">⬇️</span><span>Tải</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">🎵</span><span>BGM</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">🎙️</span><span>ASR</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">🌐</span><span>Dịch</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">🔊</span><span>TTS</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">🎬</span><span>Ghép</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">📋</span><span>Meta</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">📤</span><span>Upload</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-icon">✅</span><span>Xong</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Main Content ─────────────────────────────────────────────────── -->
+<main class="container main-layout" id="translate">
+
+  <!-- Left Panel: Input Form -->
+  <section class="card input-card">
+    <div class="card-header">
+      <h2 class="card-title">🎯 Bắt Đầu Dịch</h2>
+      <p class="card-subtitle">Nhập URL video để xử lý</p>
+    </div>
+
+    <!-- Pipeline Mode Selector -->
+    <div class="mode-selector" id="modeSelector">
+      <button class="mode-btn active" data-mode="sub" onclick="setMode('sub')">
+        <span class="mode-icon">⚡</span>
+        <div class="mode-info">
+          <span class="mode-label">Vietsub</span>
+          <span class="mode-desc">Giữ giọng gốc · Nhanh</span>
+        </div>
+      </button>
+      <button class="mode-btn" data-mode="dub" onclick="setMode('dub')">
+        <span class="mode-icon">🎙️</span>
+        <div class="mode-info">
+          <span class="mode-label">Lồng Tiếng</span>
+          <span class="mode-desc">AI Dubbing · Đầy đủ</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Input Tabs -->
+    <div class="input-tabs">
+      <button class="tab-btn active" data-tab="url">🔗 Nhập URL</button>
+      <button class="tab-btn" data-tab="file">📁 Tải File Lên</button>
+    </div>
+
+    <!-- URL Input -->
+    <div id="tab-url" class="tab-content active">
+      <div class="form-group">
+        <label for="videoUrl" class="form-label">URL Video</label>
+        <div class="url-input-wrapper">
+          <span class="url-icon">🔗</span>
+          <input
+            id="videoUrl"
+            type="url"
+            class="form-input"
+            placeholder="https://youtube.com/watch?v=... hoặc TikTok / Douyin"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="btnPreview" class="btn btn-ghost" title="Xem trước thông tin video">
+            👁️
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Preview -->
+      <div id="videoPreview" class="video-preview hidden">
+        <img id="previewThumb" src="" alt="Thumbnail" class="preview-thumb" />
+        <div class="preview-info">
+          <p id="previewTitle" class="preview-title">—</p>
+          <p id="previewMeta" class="preview-meta">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Input -->
+    <div id="tab-file" class="tab-content">
+      <div class="form-group">
+        <label class="form-label">Video Local</label>
+        <div id="fileDropzone" class="file-dropzone" onclick="document.getElementById('localVideoFile').click()">
+          <input type="file" id="localVideoFile" accept=".mp4,.mkv,.avi,.mov,.webm,.flv,.ts,.m4v" style="display: none;">
+          <div class="dropzone-content">
+            <div class="dropzone-icon">📁</div>
+            <p>Kéo thả video vào đây hoặc</p>
+            <button type="button" class="btn btn-secondary" style="margin-top: 12px; pointer-events: none;">Chọn File Từ Máy</button>
+            <p class="dropzone-hint" style="margin-top: 12px;">.mp4, .mkv, .avi, .mov, .webm (Không giới hạn dung lượng)</p>
+          </div>
+        </div>
+        <div id="fileInfo" class="file-info hidden">
+          <span class="file-icon">🎬</span>
+          <div class="file-details">
+            <span id="fileName" class="file-name">video.mp4</span>
+            <span id="fileSize" class="file-size">15 MB</span>
+          </div>
+          <button id="btnRemoveFile" class="btn btn-icon-only">✕</button>
+        </div>
+        <!-- Progress bar for file upload -->
+        <div id="uploadProgressWrap" class="upload-progress-wrap hidden">
+          <div class="upload-progress-header">
+            <span>Đang tải lên...</span>
+            <span id="uploadPctText">0%</span>
+          </div>
+          <div class="upload-progress-track">
+            <div id="uploadProgressBar" class="upload-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options Grid -->
+    <div class="options-grid">
+
+      <!-- Sub Style (sub mode only) -->
+      <div class="form-group sub-mode-option" id="subStyleGroup">
+        <label for="subStyle" class="form-label">Style Phụ Đề</label>
+        <select id="subStyle" class="form-select">
+          <option value="clean_white">⬜ Trắng Nền Mờ (Phim / Video Dài)</option>
+          <option value="tiktok_yellow">🟡 Vàng Nổi Bật (TikTok / Reels)</option>
+          <option value="bilingual">🌐 Song Ngữ (Gốc + Việt)</option>
+        </select>
+      </div>
+
+      <!-- TTS Voice (dub mode only) -->
+      <div class="form-group dub-mode-option" id="ttsVoiceGroup" style="display:none">
+        <label for="ttsVoice" class="form-label">Giọng Đọc TTS</label>
+        <select id="ttsVoice" class="form-select">
+          <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+          <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+        </select>
+      </div>
+
+      <!-- BGM Mode (dub mode only) -->
+      <div class="form-group dub-mode-option" id="bgmModeGroup" style="display:none">
+        <label for="bgmMode" class="form-label">Xử Lý Nhạc Nền</label>
+        <select id="bgmMode" class="form-select">
+          <option value="duck">🔉 Duck (giảm -12dB)</option>
+          <option value="demucs">🎛️ Demucs (tách AI)</option>
+          <option value="none">🔇 Bỏ qua</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Checkboxes (dub mode only) -->
+    <div class="toggles-group dub-mode-option" id="dubToggles" style="display:none">
+      <label class="toggle-label" for="burnSubs">
+        <input type="checkbox" id="burnSubs" class="toggle-input" />
+        <span class="toggle-track"></span>
+        <span class="toggle-text">🔤 Ghi phụ đề vào video</span>
+      </label>
+
+      <label class="toggle-label" for="uploadYouTube">
+        <input type="checkbox" id="uploadYouTube" class="toggle-input" />
+        <span class="toggle-track"></span>
+        <span class="toggle-text">📺 Upload lên YouTube</span>
+      </label>
+
+      <label class="toggle-label" for="uploadFacebook">
+        <input type="checkbox" id="uploadFacebook" class="toggle-input" />
+        <span class="toggle-track"></span>
+        <span class="toggle-text">📘 Upload lên Facebook</span>
+      </label>
+    </div>
+
+    <button id="btnTranslate" class="btn btn-primary btn-full" onclick="startTranslation()">
+      <span class="btn-icon">⚡</span>
+      Bắt Đầu Tạo Vietsub
+    </button>
+
+    <!-- Queue feedback toast -->
+    <div id="queueToast" class="queue-toast hidden"></div>
+
+    <!-- Quick demo chips -->
+    <div class="quick-demos">
+      <p class="quick-label">Thử nhanh:</p>
+      <div class="quick-chips">
+        <button class="chip" onclick="setDemo('https://www.youtube.com/watch?v=dQw4w9WgXcQ')">YouTube</button>
+        <button class="chip" onclick="setDemo('')">URL của bạn</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel: Job Progress -->
+  <section class="card progress-card">
+    <div class="card-header">
+      <h2 class="card-title">📊 Tiến Trình</h2>
+      <p class="card-subtitle" id="progressSubtitle">Chưa có job nào đang chạy</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">🎬</div>
+      <p>Nhập URL video và bấm<br /><strong>Bắt Đầu</strong></p>
+    </div>
+
+    <!-- Active job progress -->
+    <div id="jobProgress" class="job-progress hidden">
+
+      <!-- Step icons for Dubbing mode -->
+      <div class="steps-indicator" id="stepsIndicatorDub" style="display:none">
+        <div class="step-item" data-step="download">    <span>⬇️</span><span>Tải</span></div>
+        <div class="step-item" data-step="extract_audio"><span>🎵</span><span>Audio</span></div>
+        <div class="step-item" data-step="bgm">         <span>🎛️</span><span>BGM</span></div>
+        <div class="step-item" data-step="asr">         <span>🎙️</span><span>ASR</span></div>
+        <div class="step-item" data-step="translate">   <span>🌐</span><span>Dịch</span></div>
+        <div class="step-item" data-step="tts">         <span>🔊</span><span>TTS</span></div>
+        <div class="step-item" data-step="audio_merge"> <span>🎚️</span><span>Merge</span></div>
+        <div class="step-item" data-step="video_merge"> <span>🎬</span><span>Video</span></div>
+        <div class="step-item" data-step="metadata">    <span>📋</span><span>Meta</span></div>
+        <div class="step-item" data-step="upload">      <span>📤</span><span>Upload</span></div>
+        <div class="step-item" data-step="done">        <span>✅</span><span>Xong</span></div>
+      </div>
+
+      <!-- Step icons for Vietsub mode -->
+      <div class="steps-indicator" id="stepsIndicatorSub">
+        <div class="step-item" data-step="download">     <span>⬇️</span><span>Tải</span></div>
+        <div class="step-item" data-step="extract_audio"><span>🎵</span><span>Audio</span></div>
+        <div class="step-item" data-step="asr">          <span>🎙️</span><span>ASR</span></div>
+        <div class="step-item" data-step="translate">    <span>🌐</span><span>Dịch</span></div>
+        <div class="step-item" data-step="format_sub">   <span>📝</span><span>Sub</span></div>
+        <div class="step-item" data-step="burn_sub">     <span>🎬</span><span>Burn</span></div>
+        <div class="step-item" data-step="done">         <span>✅</span><span>Xong</span></div>
+      </div>
+
+      <!-- Thanh tiến độ: fill chạy từ trái sang phải đến đúng vị trí icon bước active -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <span id="progressStep" class="progress-step-label">Đang khởi động...</span>
+          <span id="progressPct" class="progress-pct">0%</span>
+        </div>
+        <div class="mbar-wrap">
+          <div class="mbar-track">
+            <div id="progressBar" class="mbar-fill" style="width:0%">
+              <div class="mbar-shine"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log console -->
+      <div class="log-console">
+        <div class="log-header">
+          <span class="log-dot red"></span>
+          <span class="log-dot yellow"></span>
+          <span class="log-dot green"></span>
+          <span class="log-title">Pipeline Log</span>
+        </div>
+        <div id="logOutput" class="log-output">
+          <span class="log-cursor">_</span>
+        </div>
+      </div>
+
+    </div><!-- /#jobProgress -->
+
+    <!-- Result panel -->
+    <div id="resultPanel" class="result-panel hidden">
+      <div class="result-success">
+        <div class="success-icon">🎉</div>
+        <h3 class="success-title">Video Đã Sẵn Sàng!</h3>
+        <p class="success-desc" id="successDesc">Video đã được gắn phụ đề tiếng Việt hoàn tất</p>
+        <div id="detectedLangTag" class="detected-lang-tag hidden" style="margin-top: 8px;">
+          <span style="font-size: 13px; color: var(--accent-3); background: rgba(6,182,212,0.12); padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(6,182,212,0.25);">
+            🌐 Ngôn ngữ phát hiện: <strong id="detectedLangText">—</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Video player preview trực tiếp -->
+      <video id="videoPlayer" class="video-player" controls controlsList="nodownload" preload="metadata" playsinline>
+        <source type="video/mp4">
+        Trình duyệt của bạn không hỗ trợ phát video.
+      </video>
+
+      <!-- Upload links -->
+      <div id="uploadLinks" class="upload-links hidden">
+        <a id="youtubeLink" href="#" target="_blank" class="upload-link yt hidden">
+          <span>📺</span> Xem trên YouTube
+        </a>
+        <a id="facebookLink" href="#" target="_blank" class="upload-link fb hidden">
+          <span>📘</span> Xem trên Facebook
+        </a>
+      </div>
+
+      <div class="result-actions">
+        <button id="btnDownloadVideo" class="btn btn-primary" onclick="downloadResult('video')">
+          <span>⬇️</span> Tải Video Vietsub (.mp4)
+        </button>
+        <button id="btnViewMeta" class="btn btn-secondary hidden" onclick="viewMetadata()">
+          <span>📋</span> Metadata
+        </button>
+        <button class="btn btn-ghost" onclick="resetUI()">
+          <span>🔄</span> Dịch Video Mới
+        </button>
+      </div>
+      <div id="nextQueueNotice" class="queue-toast hidden" style="width:100%;"></div>
+    </div><!-- /#resultPanel -->
+
+    <!-- Error panel -->
+    <div id="errorPanel" class="error-panel hidden">
+      <div class="error-icon">❌</div>
+      <h3 class="error-title">Đã Xảy Ra Lỗi</h3>
+      <p id="errorMsg" class="error-msg"></p>
+      <button class="btn btn-secondary" onclick="resetUI()">Thử Lại</button>
+    </div>
+
+  </section>
+
+
+</main>
+
+<!-- ─── Metadata Modal ──────────────────────────────────────────────── -->
+<div id="metaModal" class="modal hidden">
+  <div class="modal-backdrop" onclick="closeMetaModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📋 YouTube Metadata</h3>
+      <button class="modal-close" onclick="closeMetaModal()">✕</button>
+    </div>
+    <div id="metaContent" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- ─── Job History ───────────────────────────────────────────────────── -->
+<section class="container" id="jobs">
+  <div class="section-header">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <h2 class="section-title">📋 Hàng Đợi & Lịch Sử</h2>
+      <span id="queueSummary" class="queue-summary hidden"></span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="btn btn-outline-danger btn-sm" onclick="clearAllJobs()" title="Xóa toàn bộ lịch sử và giải phóng dung lượng đĩa">🗑️ Xóa Tất Cả</button>
+      <button class="btn btn-ghost btn-sm" onclick="loadJobHistory()">🔄 Làm Mới</button>
+    </div>
+  </div>
+  <div id="jobList" class="job-list">
+    <p class="job-list-empty">Chưa có công việc nào</p>
+  </div>
+</section>
+
+<!-- ─── Docs Section ──────────────────────────────────────────────────── -->
+<section class="container docs-section" id="docs">
+  <h2 class="section-title">📚 Hướng Dẫn Sử Dụng</h2>
+  <div class="docs-grid">
+    <div class="doc-card">
+      <div class="doc-icon">⚡</div>
+      <h3>Cài Đặt</h3>
+      <div class="code-block">
+        <code>pip install -r requirements.txt</code><br/>
+        <code>python web_server.py</code>
+      </div>
+    </div>
+    <div class="doc-card">
+      <div class="doc-icon">🔑</div>
+      <h3>API Keys (.env)</h3>
+      <ul class="doc-list">
+        <li>🟢 GROQ_API_KEY — ASR + Llama</li>
+        <li>🔵 GEMINI_API_KEY — Dịch + Meta</li>
+        <li>🟣 VBEE_API_KEY — TTS tiếng Việt</li>
+        <li>🔴 YOUTUBE_CLIENT_SECRETS</li>
+        <li>🟠 FACEBOOK_PAGE_TOKEN</li>
+      </ul>
+    </div>
+    <div class="doc-card">
+      <div class="doc-icon">🎛️</div>
+      <h3>BGM Mode</h3>
+      <ul class="doc-list">
+        <li>🔉 <strong>duck</strong> — Giảm -12dB (nhanh)</li>
+        <li>🎛️ <strong>demucs</strong> — Tách AI (cần torch)</li>
+        <li>🔇 <strong>none</strong> — Bỏ qua</li>
+      </ul>
+    </div>
+    <div class="doc-card">
+      <div class="doc-icon">🔧</div>
+      <h3>Yêu Cầu</h3>
+      <ul class="doc-list">
+        <li>✅ Python 3.10+</li>
+        <li>✅ FFmpeg (global)</li>
+        <li>✅ Kết nối Internet</li>
+        <li>⚡ RAM ≥ 4GB</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ───────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>🎬 <strong>Auto Translate Video v2</strong> · Groq Whisper · Gemini 2.0 Flash · Vbee TTS</p>
+    <p class="footer-stack">FastAPI · FFmpeg · yt-dlp · Made with ❤️ in Vietnam</p>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

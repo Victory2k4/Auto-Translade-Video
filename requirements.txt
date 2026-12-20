@@ -1,0 +1,54 @@
+# =========================================
+# Auto-Translate-Video v2 - Python Dependencies
+# =========================================
+
+# --- Web Server ---
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+
+# --- Video Download ---
+yt-dlp>=2024.5.27
+
+# --- Audio/Video Processing ---
+# FFmpeg is required as a system dependency: https://ffmpeg.org/download.html
+pydub>=0.25.1
+
+# --- ASR: Groq Whisper large-v3 (primary) ---
+groq>=0.9.0
+
+# --- ASR: faster-whisper (fallback, local) ---
+faster-whisper>=1.0.3
+
+# --- Translation: Gemini 2.0 Flash (primary) ---
+google-genai>=2.10.0
+
+# --- Translation: deep-translator (offline fallback) ---
+deep-translator>=1.11.4
+
+# --- Text-to-Speech: edge-tts & gTTS (Vbee fallback) ---
+edge-tts>=6.1.12
+gTTS>=2.5.1
+
+# --- YouTube Upload ---
+google-api-python-client>=2.130.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+
+# --- HTTP client (Vbee API, Facebook API) ---
+requests>=2.31.0
+
+# --- Utilities ---
+aiofiles>=23.2.1
+httpx>=0.27.0
+tqdm>=4.66.4
+
+# --- Optional (uncomment to install) ---
+# Demucs: AI vocal/BGM separation (requires PyTorch ~2GB+)
+# demucs>=4.0.1
+#
+# Playwright: Douyin video download (requires browser install)
+# playwright>=1.44.0
+# Run after install: playwright install chromium
